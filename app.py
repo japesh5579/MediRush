@@ -39,12 +39,11 @@ with app.app_context():
     admin = models.User.query.filter_by(username='admin', is_admin=True).first()
     if not admin:
         from werkzeug.security import generate_password_hash
-        admin_user = models.User(
-            username='admin',
-            email='admin@medicinestore.com',
-            password_hash=generate_password_hash('admin123'),
-            is_admin=True
-        )
+        admin_user = models.User()
+        admin_user.username = 'admin'
+        admin_user.email = 'admin@medicinestore.com'
+        admin_user.password_hash = generate_password_hash('admin123')
+        admin_user.is_admin = True
         db.session.add(admin_user)
         db.session.commit()
         logging.info("Default admin user created (username: admin, password: admin123)")

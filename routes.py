@@ -75,14 +75,13 @@ def add_medicine():
     image_url = request.form['image_url']
     category = request.form['category']
     
-    medicine = Medicine(
-        name=name,
-        description=description,
-        price=price,
-        stock=stock,
-        image_url=image_url,
-        category=category
-    )
+    medicine = Medicine()
+    medicine.name = name
+    medicine.description = description
+    medicine.price = price
+    medicine.stock = stock
+    medicine.image_url = image_url
+    medicine.category = category
     
     db.session.add(medicine)
     db.session.commit()
@@ -181,26 +180,24 @@ def place_order():
     # Create order
     user_id = session.get('user_id')
     
-    order = Order(
-        user_id=user_id,
-        customer_name=customer_name,
-        customer_email=customer_email,
-        customer_phone=customer_phone,
-        customer_address=customer_address,
-        total_amount=total_amount
-    )
+    order = Order()
+    order.user_id = user_id
+    order.customer_name = customer_name
+    order.customer_email = customer_email
+    order.customer_phone = customer_phone
+    order.customer_address = customer_address
+    order.total_amount = total_amount
     
     db.session.add(order)
     db.session.flush()  # Get the order ID
     
     # Create order items and update stock
     for item_data in order_items_data:
-        order_item = OrderItem(
-            order_id=order.id,
-            medicine_id=item_data['medicine'].id,
-            quantity=item_data['quantity'],
-            price=item_data['price']
-        )
+        order_item = OrderItem()
+        order_item.order_id = order.id
+        order_item.medicine_id = item_data['medicine'].id
+        order_item.quantity = item_data['quantity']
+        order_item.price = item_data['price']
         db.session.add(order_item)
         
         # Update stock
@@ -240,11 +237,10 @@ def register():
             return render_template('register.html')
         
         # Create new user
-        user = User(
-            username=username,
-            email=email,
-            password_hash=generate_password_hash(password)
-        )
+        user = User()
+        user.username = username
+        user.email = email
+        user.password_hash = generate_password_hash(password)
         
         db.session.add(user)
         db.session.commit()
