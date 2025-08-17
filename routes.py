@@ -5,6 +5,11 @@ from werkzeug.security import check_password_hash, generate_password_hash
 import json
 
 @app.route('/')
+def splash():
+    """Splash screen - shows logo and redirects to login"""
+    return render_template('splash.html')
+
+@app.route('/home')
 def index():
     """Homepage showing all medicines"""
     search = request.args.get('search', '')
@@ -277,7 +282,7 @@ def logout():
     session.pop('admin_id', None)
     session.pop('admin_username', None)
     flash('Successfully logged out', 'success')
-    return redirect(url_for('index'))
+    return redirect(url_for('splash'))
 
 @app.route('/order_history')
 def order_history():
@@ -335,7 +340,11 @@ def update_order_status(id):
         return jsonify({'error': 'Access denied'}), 403
     
     order = Order.query.get_or_404(id)
-    new_status = request.json.get('status')
+    data = request.get_json()
+    if not data:
+        return jsonify({'error': 'No data provided'}), 400
+        
+    new_status = data.get('status')
     
     if new_status in ['pending', 'confirmed', 'shipped', 'delivered']:
         order.status = new_status
