@@ -10,11 +10,20 @@ TWILIO_PHONE_NUMBER = os.environ.get("TWILIO_PHONE_NUMBER")
 def send_otp_sms(phone_number, otp_code):
     """Send OTP code via SMS using Twilio"""
     try:
+        if not TWILIO_ACCOUNT_SID or not TWILIO_AUTH_TOKEN or not TWILIO_PHONE_NUMBER:
+            print("Missing Twilio credentials")
+            return False
+            
         client = Client(TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN)
+        
+        # Format the from number properly - add + if missing
+        from_number = TWILIO_PHONE_NUMBER
+        if from_number and not from_number.startswith('+'):
+            from_number = '+' + from_number
         
         message = client.messages.create(
             body=f"Your MediRush verification code is: {otp_code}. Valid for 10 minutes.",
-            from_=TWILIO_PHONE_NUMBER,
+            from_=from_number,
             to=phone_number
         )
         
@@ -22,6 +31,8 @@ def send_otp_sms(phone_number, otp_code):
         return True
     except Exception as e:
         print(f"Failed to send OTP: {str(e)}")
+        # For development, create a fallback mechanism
+        print(f"DEVELOPMENT MODE: OTP for {phone_number} is: {otp_code}")
         return False
 
 def generate_otp():

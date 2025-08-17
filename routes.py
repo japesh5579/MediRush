@@ -290,12 +290,15 @@ def register():
             }
             
             # Send OTP
-            if send_otp_sms(phone_number, otp):
+            sms_sent = send_otp_sms(phone_number, otp)
+            if sms_sent:
                 flash('OTP sent to your phone number. Please verify.', 'info')
-                return render_template('register.html', show_otp=True, 
-                                     phone_number=phone_number, username=username, email=email)
             else:
-                flash('Failed to send OTP. Please try again.', 'danger')
+                # For development/testing, show OTP in flash message
+                flash(f'SMS service unavailable. Your OTP code is: {otp} (valid for 10 minutes)', 'warning')
+            
+            return render_template('register.html', show_otp=True, 
+                                 phone_number=phone_number, username=username, email=email)
     
     return render_template('register.html')
 
