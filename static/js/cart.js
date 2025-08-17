@@ -5,15 +5,23 @@ document.addEventListener('DOMContentLoaded', function() {
     updateCartCount();
 });
 
+// Get user-specific cart key
+function getCartKey() {
+    // Get username from page meta tag if available
+    const usernameMeta = document.querySelector('meta[name="username"]');
+    const username = usernameMeta ? usernameMeta.getAttribute('content') : 'guest';
+    return `medicine_cart_${username}`;
+}
+
 // Get cart from localStorage
 function getCart() {
-    const cart = localStorage.getItem('medicine_cart');
+    const cart = localStorage.getItem(getCartKey());
     return cart ? JSON.parse(cart) : [];
 }
 
 // Save cart to localStorage
 function saveCart(cart) {
-    localStorage.setItem('medicine_cart', JSON.stringify(cart));
+    localStorage.setItem(getCartKey(), JSON.stringify(cart));
 }
 
 // Add item to cart
@@ -123,9 +131,15 @@ document.addEventListener('click', function(e) {
 
 // Clear cart
 function clearCart() {
-    localStorage.removeItem('medicine_cart');
+    localStorage.removeItem(getCartKey());
     updateCartCount();
     showToast('Cart cleared', 'info');
+}
+
+// Clear cart on user logout/switch (call this when user logs out)
+function clearUserCart() {
+    localStorage.removeItem(getCartKey());
+    updateCartCount();
 }
 
 // Get cart total

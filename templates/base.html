@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="username" content="{{ session.username or 'guest' }}">
     <title>{% block title %}MediRush{% endblock %}</title>
     
     <!-- Bootstrap CSS -->
@@ -138,6 +139,41 @@
     <!-- Custom JS -->
     <script src="{{ url_for('static', filename='js/cart.js') }}"></script>
     <script src="{{ url_for('static', filename='js/search.js') }}"></script>
+    
+    <!-- User cart management -->
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Check if username changed (user switched accounts)
+        const currentUsername = document.querySelector('meta[name="username"]')?.getAttribute('content') || 'guest';
+        const storedUsername = localStorage.getItem('current_user');
+        
+        if (storedUsername && storedUsername !== currentUsername) {
+            // User switched accounts, clear old cart
+            const oldCartKey = `medicine_cart_${storedUsername}`;
+            localStorage.removeItem(oldCartKey);
+        }
+        
+        // Update stored username
+        localStorage.setItem('current_user', currentUsername);
+        
+        // Update cart count for current user
+        if (typeof updateCartCount === 'function') {
+            updateCartCount();
+        }
+        
+        // Handle logout link click
+        const logoutLinks = document.querySelectorAll('a[href*="logout"]');
+        logoutLinks.forEach(link => {
+            link.addEventListener('click', function() {
+                // Clear current user's cart on logout
+                if (typeof clearUserCart === 'function') {
+                    clearUserCart();
+                }
+                localStorage.removeItem('current_user');
+            });
+        });
+    });
+    </script>
     
     {% block scripts %}{% endblock %}
 </body>
