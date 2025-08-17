@@ -1,0 +1,307 @@
+from flask import render_template, request, redirect, url_for, session, flash, jsonify
+from app import app, db
+from models import User, Medicine, Order, OrderItem
+from werkzeug.security import check_password_hash, generate_password_hash
+import json
+
+@app.route('/')
+def index():
+    """Homepage showing all medicines"""
+    search = request.args.get('search', '')
+    category = request.args.get('category', '')
+    
+    query = Medicine.query
+    
+    if search:
+        query = query.filter(Medicine.name.contains(search))
+    
+    if category:
+        query = query.filter(Medicine.category == category)
+    
+    medicines = query.all()
+    
+    # Get all categories for filter dropdown
+    categories = db.session.query(Medicine.category).distinct().all()
+    categories = [cat[0] for cat in categories]
+    
+    return render_template('index.html', medicines=medicines, categories=categories, search=search, selected_category=category)
+
+@app.route('/admin/login', methods=['GET', 'POST'])
+def admin_login():
+    """Admin login page"""
+    if request.method == 'POST':
+        username = request.form['username']
+        password = request.form['password']
+        
+        user = User.query.filter_by(username=username, is_admin=True).first()
+        
+        if user and user.check_password(password):
+            session['admin_id'] = user.id
+            session['admin_username'] = user.username
+            flash('Successfully logged in as admin', 'success')
+            return redirect(url_for('admin_dashboard'))
+        else:
+            flash('Invalid credentials or not an admin user', 'danger')
+    
+    return render_template('admin_login.html')
+
+@app.route('/admin/logout')
+def admin_logout():
+    """Admin logout"""
+    session.pop('admin_id', None)
+    session.pop('admin_username', None)
+    flash('Successfully logged out', 'success')
+    return redirect(url_for('index'))
+
+@app.route('/admin')
+def admin_dashboard():
+    """Admin dashboard - manage medicines"""
+    if 'admin_id' not in session:
+        return redirect(url_for('admin_login'))
+    
+    medicines = Medicine.query.all()
+    return render_template('admin_dashboard.html', medicines=medicines)
+
+@app.route('/admin/medicine/add', methods=['POST'])
+def add_medicine():
+    """Add new medicine"""
+    if 'admin_id' not in session:
+        return redirect(url_for('admin_login'))
+    
+    name = request.form['name']
+    description = request.form['description']
+    price = float(request.form['price'])
+    stock = int(request.form['stock'])
+    image_url = request.form['image_url']
+    category = request.form['category']
+    
+    medicine = Medicine(
+        name=name,
+        description=description,
+        price=price,
+        stock=stock,
+        image_url=image_url,
+        category=category
+    )
+    
+    db.session.add(medicine)
+    db.session.commit()
+    
+    flash('Medicine added successfully', 'success')
+    return redirect(url_for('admin_dashboard'))
+
+@app.route('/admin/medicine/update/<int:id>', methods=['POST'])
+def update_medicine(id):
+    """Update existing medicine"""
+    if 'admin_id' not in session:
+        return redirect(url_for('admin_login'))
+    
+    medicine = Medicine.query.get_or_404(id)
+    
+    medicine.name = request.form['name']
+    medicine.description = request.form['description']
+    medicine.price = float(request.form['price'])
+    medicine.stock = int(request.form['stock'])
+    medicine.image_url = request.form['image_url']
+    medicine.category = request.form['category']
+    
+    db.session.commit()
+    
+    flash('Medicine updated successfully', 'success')
+    return redirect(url_for('admin_dashboard'))
+
+@app.route('/admin/medicine/delete/<int:id>')
+def delete_medicine(id):
+    """Delete medicine"""
+    if 'admin_id' not in session:
+        return redirect(url_for('admin_login'))
+    
+    medicine = Medicine.query.get_or_404(id)
+    db.session.delete(medicine)
+    db.session.commit()
+    
+    flash('Medicine deleted successfully', 'success')
+    return redirect(url_for('admin_dashboard'))
+
+@app.route('/cart')
+def cart():
+    """Shopping cart page"""
+    return render_template('cart.html')
+
+@app.route('/checkout')
+def checkout():
+    """Checkout page"""
+    return render_template('checkout.html')
+
+@app.route('/place_order', methods=['POST'])
+def place_order():
+    """Process order placement"""
+    # Get form data
+    customer_name = request.form['customer_name']
+    customer_email = request.form.get('customer_email', '')
+    customer_phone = request.form['customer_phone']
+    customer_address = request.form['customer_address']
+    cart_items = request.form['cart_items']
+    
+    # Parse cart items from JSON
+    try:
+        cart_data = json.loads(cart_items)
+    except json.JSONDecodeError:
+        flash('Invalid cart data', 'danger')
+        return redirect(url_for('checkout'))
+    
+    if not cart_data:
+        flash('Cart is empty', 'danger')
+        return redirect(url_for('cart'))
+    
+    total_amount = 0
+    order_items_data = []
+    
+    # Validate cart items and calculate total
+    for item in cart_data:
+        medicine = Medicine.query.get(item['id'])
+        if not medicine:
+            flash(f'Medicine with ID {item["id"]} not found', 'danger')
+            return redirect(url_for('cart'))
+        
+        quantity = int(item['quantity'])
+        if quantity > medicine.stock:
+            flash(f'Insufficient stock for {medicine.name}. Available: {medicine.stock}', 'danger')
+            return redirect(url_for('cart'))
+        
+        item_total = medicine.price * quantity
+        total_amount += item_total
+        
+        order_items_data.append({
+            'medicine': medicine,
+            'quantity': quantity,
+            'price': medicine.price
+        })
+    
+    # Create order
+    user_id = session.get('user_id')
+    
+    order = Order(
+        user_id=user_id,
+        customer_name=customer_name,
+        customer_email=customer_email,
+        customer_phone=customer_phone,
+        customer_address=customer_address,
+        total_amount=total_amount
+    )
+    
+    db.session.add(order)
+    db.session.flush()  # Get the order ID
+    
+    # Create order items and update stock
+    for item_data in order_items_data:
+        order_item = OrderItem(
+            order_id=order.id,
+            medicine_id=item_data['medicine'].id,
+            quantity=item_data['quantity'],
+            price=item_data['price']
+        )
+        db.session.add(order_item)
+        
+        # Update stock
+        item_data['medicine'].stock -= item_data['quantity']
+    
+    db.session.commit()
+    
+    # Store order ID in session for confirmation page
+    session['last_order_id'] = order.id
+    
+    flash('Order placed successfully!', 'success')
+    return redirect(url_for('order_confirmation'))
+
+@app.route('/order_confirmation')
+def order_confirmation():
+    """Order confirmation page"""
+    order_id = session.get('last_order_id')
+    if not order_id:
+        flash('No recent order found', 'warning')
+        return redirect(url_for('index'))
+    
+    order = Order.query.get_or_404(order_id)
+    return render_template('order_confirmation.html', order=order)
+
+@app.route('/register', methods=['GET', 'POST'])
+def register():
+    """User registration"""
+    if request.method == 'POST':
+        username = request.form['username']
+        email = request.form['email']
+        password = request.form['password']
+        
+        # Check if user already exists
+        existing_user = User.query.filter((User.username == username) | (User.email == email)).first()
+        if existing_user:
+            flash('Username or email already exists', 'danger')
+            return render_template('register.html')
+        
+        # Create new user
+        user = User(
+            username=username,
+            email=email,
+            password_hash=generate_password_hash(password)
+        )
+        
+        db.session.add(user)
+        db.session.commit()
+        
+        flash('Registration successful! Please log in.', 'success')
+        return redirect(url_for('login'))
+    
+    return render_template('register.html')
+
+@app.route('/login', methods=['GET', 'POST'])
+def login():
+    """User login"""
+    if request.method == 'POST':
+        username = request.form['username']
+        password = request.form['password']
+        
+        user = User.query.filter_by(username=username).first()
+        
+        if user and user.check_password(password):
+            session['user_id'] = user.id
+            session['username'] = user.username
+            flash('Successfully logged in', 'success')
+            return redirect(url_for('index'))
+        else:
+            flash('Invalid credentials', 'danger')
+    
+    return render_template('login.html')
+
+@app.route('/logout')
+def logout():
+    """User logout"""
+    session.pop('user_id', None)
+    session.pop('username', None)
+    flash('Successfully logged out', 'success')
+    return redirect(url_for('index'))
+
+@app.route('/order_history')
+def order_history():
+    """User order history"""
+    user_id = session.get('user_id')
+    if not user_id:
+        flash('Please log in to view order history', 'warning')
+        return redirect(url_for('login'))
+    
+    orders = Order.query.filter_by(user_id=user_id).order_by(Order.created_at.desc()).all()
+    return render_template('order_history.html', orders=orders)
+
+@app.route('/api/medicine/<int:id>')
+def get_medicine(id):
+    """API endpoint to get medicine details"""
+    medicine = Medicine.query.get_or_404(id)
+    return jsonify({
+        'id': medicine.id,
+        'name': medicine.name,
+        'description': medicine.description,
+        'price': medicine.price,
+        'stock': medicine.stock,
+        'image_url': medicine.image_url,
+        'category': medicine.category
+    })

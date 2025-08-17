@@ -1,0 +1,160 @@
+{% extends "base.html" %}
+
+{% block title %}Checkout - Medicine Store{% endblock %}
+
+{% block content %}
+<div class="container my-4">
+    <h2><i class="fas fa-credit-card me-2"></i>Checkout</h2>
+    
+    <div id="checkout-content">
+        <div class="text-center py-5" id="loading-checkout">
+            <div class="spinner-border" role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+            <p class="mt-2">Loading checkout...</p>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        displayCheckout();
+    });
+
+    function displayCheckout() {
+        const cart = getCart();
+        const checkoutContent = document.getElementById('checkout-content');
+        
+        if (cart.length === 0) {
+            checkoutContent.innerHTML = `
+                <div class="text-center py-5">
+                    <i class="fas fa-shopping-cart fa-3x text-muted mb-3"></i>
+                    <h4>Your cart is empty</h4>
+                    <p class="text-muted">Add some medicines to your cart before checkout.</p>
+                    <a href="${window.location.origin}" class="btn btn-primary">
+                        <i class="fas fa-pills me-2"></i>Browse Medicines
+                    </a>
+                </div>
+            `;
+            return;
+        }
+        
+        let total = 0;
+        let orderItemsHTML = '';
+        
+        cart.forEach(item => {
+            const itemTotal = item.price * item.quantity;
+            total += itemTotal;
+            
+            orderItemsHTML += `
+                <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+                    <div>
+                        <strong>${item.name}</strong>
+                        <small class="text-muted d-block">$${item.price.toFixed(2)} × ${item.quantity}</small>
+                    </div>
+                    <span>$${itemTotal.toFixed(2)}</span>
+                </div>
+            `;
+        });
+        
+        const checkoutHTML = `
+            <div class="row">
+                <div class="col-lg-8">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5>Customer Information</h5>
+                        </div>
+                        <div class="card-body">
+                            <form method="POST" action="${window.location.origin}/place_order" id="checkout-form">
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label for="customer_name" class="form-label">Full Name *</label>
+                                        <input type="text" class="form-control" id="customer_name" name="customer_name" required>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label for="customer_email" class="form-label">Email</label>
+                                        <input type="email" class="form-control" id="customer_email" name="customer_email"
+                                               value="${window.location.pathname.includes('user') ? '{{ session.email or "" }}' : ''}">
+                                    </div>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label for="customer_phone" class="form-label">Phone Number *</label>
+                                    <input type="tel" class="form-control" id="customer_phone" name="customer_phone" required>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label for="customer_address" class="form-label">Delivery Address *</label>
+                                    <textarea class="form-control" id="customer_address" name="customer_address" rows="4" 
+                                              placeholder="Enter your complete delivery address including city, state, and ZIP code" required></textarea>
+                                </div>
+                                
+                                <input type="hidden" name="cart_items" id="cart_items_input">
+                                
+                                <div class="d-flex justify-content-between">
+                                    <a href="${window.location.origin}/cart" class="btn btn-outline-secondary">
+                                        <i class="fas fa-arrow-left me-2"></i>Back to Cart
+                                    </a>
+                                    <button type="submit" class="btn btn-success">
+                                        <i class="fas fa-check me-2"></i>Place Order
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-lg-4">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5>Order Summary</h5>
+                        </div>
+                        <div class="card-body">
+                            ${orderItemsHTML}
+                            
+                            <div class="d-flex justify-content-between mt-3 pt-3 border-top">
+                                <span>Subtotal:</span>
+                                <strong>$${total.toFixed(2)}</strong>
+                            </div>
+                            <div class="d-flex justify-content-between">
+                                <span>Delivery Fee:</span>
+                                <strong>Free</strong>
+                            </div>
+                            <hr>
+                            <div class="d-flex justify-content-between">
+                                <h5>Total:</h5>
+                                <h5 class="text-success">$${total.toFixed(2)}</h5>
+                            </div>
+                            
+                            <div class="alert alert-info mt-3">
+                                <i class="fas fa-info-circle me-2"></i>
+                                <strong>Note:</strong> This is a demo store. No actual payment will be processed.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+        
+        checkoutContent.innerHTML = checkoutHTML;
+        
+        // Set cart items in hidden input
+        document.getElementById('cart_items_input').value = JSON.stringify(cart);
+        
+        // Handle form submission
+        document.getElementById('checkout-form').addEventListener('submit', function(e) {
+            const submitButton = e.target.querySelector('button[type="submit"]');
+            submitButton.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Processing...';
+            submitButton.disabled = true;
+            
+            // Clear cart after successful submission
+            setTimeout(() => {
+                localStorage.removeItem('medicine_cart');
+                updateCartCount();
+            }, 100);
+        });
+    }
+</script>
+{% endblock %}

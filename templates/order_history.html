@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+
+{% block title %}Order History - Medicine Store{% endblock %}
+
+{% block content %}
+<div class="container my-4">
+    <h2><i class="fas fa-history me-2"></i>Order History</h2>
+    <p class="text-muted">View your past orders and their status</p>
+    
+    {% if orders %}
+        {% for order in orders %}
+            <div class="card mb-4">
+                <div class="card-header">
+                    <div class="row align-items-center">
+                        <div class="col">
+                            <h5 class="mb-0">Order #{{ order.id }}</h5>
+                            <small class="text-muted">{{ order.created_at.strftime('%B %d, %Y at %I:%M %p') }}</small>
+                        </div>
+                        <div class="col-auto">
+                            <span class="badge bg-{% if order.status == 'pending' %}warning{% elif order.status == 'confirmed' %}info{% elif order.status == 'shipped' %}primary{% else %}success{% endif %}">
+                                {{ order.status.title() }}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-8">
+                            <h6>Order Items:</h6>
+                            <div class="table-responsive">
+                                <table class="table table-sm">
+                                    <thead>
+                                        <tr>
+                                            <th>Medicine</th>
+                                            <th>Price</th>
+                                            <th>Qty</th>
+                                            <th>Total</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for item in order.order_items %}
+                                        <tr>
+                                            <td>{{ item.medicine.name }}</td>
+                                            <td>${{ "%.2f"|format(item.price) }}</td>
+                                            <td>{{ item.quantity }}</td>
+                                            <td>${{ "%.2f"|format(item.price * item.quantity) }}</td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <h6>Delivery Address:</h6>
+                            <address class="text-muted">
+                                {{ order.customer_name }}<br>
+                                {{ order.customer_address|replace('\n', '<br>')|safe }}<br>
+                                Phone: {{ order.customer_phone }}
+                            </address>
+                            
+                            <div class="mt-3">
+                                <strong>Total Amount: </strong>
+                                <span class="text-success">${{ "%.2f"|format(order.total_amount) }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    {% else %}
+        <div class="text-center py-5">
+            <i class="fas fa-receipt fa-3x text-muted mb-3"></i>
+            <h4>No orders yet</h4>
+            <p class="text-muted">You haven't placed any orders yet. Start shopping to see your order history here.</p>
+            <a href="{{ url_for('index') }}" class="btn btn-primary">
+                <i class="fas fa-pills me-2"></i>Browse Medicines
+            </a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
