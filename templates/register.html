@@ -27,9 +27,9 @@
                         <div class="mb-3">
                             <label for="phone_number" class="form-label">Phone Number *</label>
                             <input type="tel" class="form-control" id="phone_number" name="phone_number" 
-                                   placeholder="+91 9999999999" pattern="^\+91\d{10}$" 
-                                   value="{{ phone_number or '' }}" {% if show_otp %}readonly{% endif %} required>
-                            <div class="form-text">Enter phone number with +91 country code</div>
+                                   placeholder="+91 9999999999" 
+                                   value="{{ phone_number or '+91' }}" {% if show_otp %}readonly{% endif %} required>
+                            <div class="form-text">Enter 10-digit mobile number (country code +91 will be added automatically)</div>
                         </div>
                         
                         {% if not show_otp %}
@@ -98,12 +98,43 @@
         submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Processing...';
     });
 
-    // Auto-format phone number
-    document.getElementById('phone_number').addEventListener('input', function() {
-        let value = this.value.replace(/\D/g, ''); // Remove non-digits
-        if (value.length > 10) value = value.slice(0, 10);
-        if (value.length > 0) {
-            this.value = '+91' + value;
+    // Phone number formatting
+    const phoneInput = document.getElementById('phone_number');
+    
+    phoneInput.addEventListener('focus', function() {
+        if (this.value === '+91') {
+            // Position cursor after +91
+            setTimeout(() => {
+                this.setSelectionRange(3, 3);
+            }, 1);
+        }
+    });
+    
+    phoneInput.addEventListener('input', function() {
+        let value = this.value;
+        
+        // Always ensure it starts with +91
+        if (!value.startsWith('+91')) {
+            value = '+91' + value.replace(/^\+?91?/, '');
+        }
+        
+        // Remove any non-digit characters after +91
+        let prefix = '+91';
+        let digits = value.slice(3).replace(/\D/g, '');
+        
+        // Limit to 10 digits after +91
+        if (digits.length > 10) {
+            digits = digits.slice(0, 10);
+        }
+        
+        this.value = prefix + digits;
+    });
+    
+    phoneInput.addEventListener('keydown', function(e) {
+        // Prevent deleting +91 prefix
+        if ((e.key === 'Backspace' || e.key === 'Delete') && this.selectionStart <= 3) {
+            e.preventDefault();
+            this.setSelectionRange(3, 3);
         }
     });
 </script>
