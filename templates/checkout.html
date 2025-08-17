@@ -157,11 +157,11 @@
                                             <div class="text-center">
                                                 <p class="small text-muted">Scan QR code to pay:</p>
                                                 <div class="qr-code-container mb-2">
-                                                    <img src="https://api.qrserver.com/v1/create-qr-code/?size=120x120&data=upi://pay?pa=your-upi-id@paytm&pn=MediRush&am=${Math.round(total)}&cu=INR" 
+                                                    <img src="https://api.qrserver.com/v1/create-qr-code/?size=120x120&data=upi://pay?pa=9815950758@ptsbi&pn=MediRush&am=${Math.round(total)}&cu=INR" 
                                                          alt="UPI QR Code" class="img-fluid">
                                                 </div>
                                                 <p class="small">
-                                                    <strong>UPI ID:</strong> your-upi-id@paytm<br>
+                                                    <strong>UPI ID:</strong> 9815950758@ptsbi<br>
                                                     <strong>Amount:</strong> ₹<span id="upi-amount">0</span>
                                                 </p>
                                             </div>
@@ -191,7 +191,7 @@
                     upiSection.style.display = 'block';
                     // Update QR code with actual total
                     const qrImg = upiSection.querySelector('img');
-                    qrImg.src = \`https://api.qrserver.com/v1/create-qr-code/?size=120x120&data=upi://pay?pa=your-upi-id@paytm&pn=MediRush&am=\${Math.round(total)}&cu=INR\`;
+                    qrImg.src = \`https://api.qrserver.com/v1/create-qr-code/?size=120x120&data=upi://pay?pa=9815950758@ptsbi&pn=MediRush&am=\${Math.round(total)}&cu=INR\`;
                 } else {
                     upiSection.style.display = 'none';
                 }
