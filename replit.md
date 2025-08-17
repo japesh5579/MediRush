@@ -1,8 +1,8 @@
 # Overview
 
-This is a Flask-based medicine store web application that allows customers to browse, search, and purchase medicines online. The system provides a complete e-commerce solution with user authentication, shopping cart functionality, order management, and an admin panel for inventory management.
+This is MediRush, a Flask-based rapid medicine delivery application that promises 10-15 minute delivery. The system provides a complete e-commerce solution with user authentication, shopping cart functionality, order management, UPI payment integration, and a comprehensive admin panel for inventory and order management.
 
-The application serves both customers who can browse and order medicines, and administrators who can manage the medicine inventory, view orders, and handle the overall store operations.
+The application serves both customers who can browse and order medicines for rapid delivery, and administrators who can manage the medicine inventory, track and update order statuses, view customer details, and handle the overall store operations with real-time order management.
 
 # User Preferences
 
@@ -37,8 +37,12 @@ Preferred communication style: Simple, everyday language.
 
 ## Key Features
 - **Product Management**: Admin panel for adding, editing, and managing medicine inventory
+- **Order Management**: Complete order tracking system with status updates (Pending → Confirmed → Out for Delivery → Delivered)
+- **Customer Information**: Admin can view detailed customer info including name, phone, address for each order
 - **Search & Filtering**: Real-time search with category-based filtering for product discovery
 - **Shopping Cart**: Local storage-based cart with quantity management and stock validation
+- **Payment Options**: UPI payment with QR code generation and traditional Cash on Delivery
+- **Rapid Delivery**: 10-15 minute delivery promise prominently displayed
 - **Order Processing**: Complete checkout flow with customer information collection
 - **Inventory Tracking**: Real-time stock management with low-stock indicators
 

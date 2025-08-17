@@ -129,8 +129,45 @@
                             </div>
                             
                             <div class="alert alert-success mt-3">
-                                <i class="fas fa-truck me-2"></i>
-                                <strong>Cash on Delivery:</strong> Pay when your order arrives at your doorstep.
+                                <i class="fas fa-bolt me-2"></i>
+                                <strong>Fast Delivery:</strong> Get your medicines in 10-15 minutes!
+                            </div>
+                            
+                            <div class="card mt-3">
+                                <div class="card-header">
+                                    <h6><i class="fas fa-credit-card me-2"></i>Payment Options</h6>
+                                </div>
+                                <div class="card-body">
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="radio" name="payment_method" id="cod" value="cod" checked>
+                                                <label class="form-check-label" for="cod">
+                                                    <i class="fas fa-truck me-2"></i>Cash on Delivery
+                                                </label>
+                                            </div>
+                                            <div class="form-check mt-2">
+                                                <input class="form-check-input" type="radio" name="payment_method" id="upi" value="upi">
+                                                <label class="form-check-label" for="upi">
+                                                    <i class="fas fa-mobile-alt me-2"></i>UPI Payment
+                                                </label>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6" id="upi-section" style="display: none;">
+                                            <div class="text-center">
+                                                <p class="small text-muted">Scan QR code to pay:</p>
+                                                <div class="qr-code-container mb-2">
+                                                    <img src="https://api.qrserver.com/v1/create-qr-code/?size=120x120&data=upi://pay?pa=your-upi-id@paytm&pn=MediRush&am=${Math.round(total)}&cu=INR" 
+                                                         alt="UPI QR Code" class="img-fluid">
+                                                </div>
+                                                <p class="small">
+                                                    <strong>UPI ID:</strong> your-upi-id@paytm<br>
+                                                    <strong>Amount:</strong> ₹<span id="upi-amount">0</span>
+                                                </p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -142,6 +179,24 @@
         
         // Set cart items in hidden input
         document.getElementById('cart_items_input').value = JSON.stringify(cart);
+        
+        // Update UPI amount
+        document.getElementById('upi-amount').textContent = Math.round(total);
+        
+        // Handle payment method change
+        document.querySelectorAll('input[name="payment_method"]').forEach(radio => {
+            radio.addEventListener('change', function() {
+                const upiSection = document.getElementById('upi-section');
+                if (this.value === 'upi') {
+                    upiSection.style.display = 'block';
+                    // Update QR code with actual total
+                    const qrImg = upiSection.querySelector('img');
+                    qrImg.src = \`https://api.qrserver.com/v1/create-qr-code/?size=120x120&data=upi://pay?pa=your-upi-id@paytm&pn=MediRush&am=\${Math.round(total)}&cu=INR\`;
+                } else {
+                    upiSection.style.display = 'none';
+                }
+            });
+        });
         
         // Handle form submission
         document.getElementById('checkout-form').addEventListener('submit', function(e) {

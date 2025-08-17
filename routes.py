@@ -42,13 +42,14 @@ def admin_logout():
 
 @app.route('/admin')
 def admin_dashboard():
-    """Admin dashboard - manage medicines"""
+    """Admin dashboard - manage medicines and orders"""
     if 'admin_id' not in session or session.get('admin_username') != 'admin':
         flash('Access denied. Admin privileges required.', 'danger')
         return redirect(url_for('admin_login'))
     
     medicines = Medicine.query.all()
-    return render_template('admin_dashboard.html', medicines=medicines)
+    orders = Order.query.order_by(Order.created_at.desc()).limit(10).all()
+    return render_template('admin_dashboard.html', medicines=medicines, orders=orders)
 
 @app.route('/admin/medicine/add', methods=['POST'])
 def add_medicine():
@@ -302,3 +303,43 @@ def get_medicine(id):
         'image_url': medicine.image_url,
         'category': medicine.category
     })
+
+@app.route('/api/order/<int:id>')
+def get_order(id):
+    """API endpoint to get order details"""
+    if 'admin_id' not in session or session.get('admin_username') != 'admin':
+        return jsonify({'error': 'Access denied'}), 403
+    
+    order = Order.query.get_or_404(id)
+    return jsonify({
+        'id': order.id,
+        'customer_name': order.customer_name,
+        'customer_email': order.customer_email,
+        'customer_phone': order.customer_phone,
+        'customer_address': order.customer_address,
+        'total_amount': order.total_amount,
+        'status': order.status,
+        'created_at': order.created_at.strftime('%B %d, %Y at %I:%M %p'),
+        'items': [{
+            'medicine_name': item.medicine.name,
+            'quantity': item.quantity,
+            'price': item.price,
+            'total': item.price * item.quantity
+        } for item in order.order_items]
+    })
+
+@app.route('/api/order/<int:id>/status', methods=['POST'])
+def update_order_status(id):
+    """Update order status"""
+    if 'admin_id' not in session or session.get('admin_username') != 'admin':
+        return jsonify({'error': 'Access denied'}), 403
+    
+    order = Order.query.get_or_404(id)
+    new_status = request.json.get('status')
+    
+    if new_status in ['pending', 'confirmed', 'shipped', 'delivered']:
+        order.status = new_status
+        db.session.commit()
+        return jsonify({'success': True, 'status': new_status})
+    
+    return jsonify({'error': 'Invalid status'}), 400

@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block title %}Admin Dashboard - Medicine Store{% endblock %}
+{% block title %}Admin Dashboard - MediRush{% endblock %}
 
 {% block content %}
 <div class="container my-4">
@@ -61,6 +61,68 @@
                     <i class="fas fa-plus me-2"></i>Add Medicine
                 </button>
             </form>
+        </div>
+    </div>
+
+    <!-- Recent Orders -->
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5><i class="fas fa-shopping-cart me-2"></i>Recent Orders ({{ orders|length }})</h5>
+        </div>
+        <div class="card-body">
+            {% if orders %}
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Order #</th>
+                                <th>Customer</th>
+                                <th>Phone</th>
+                                <th>Items</th>
+                                <th>Total</th>
+                                <th>Status</th>
+                                <th>Date</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for order in orders %}
+                                <tr>
+                                    <td><strong>#{{ order.id }}</strong></td>
+                                    <td>{{ order.customer_name }}</td>
+                                    <td>{{ order.customer_phone }}</td>
+                                    <td>{{ order.order_items|length }} items</td>
+                                    <td>₹{{ "%.0f"|format(order.total_amount) }}</td>
+                                    <td>
+                                        <span class="badge bg-{% if order.status == 'pending' %}warning{% elif order.status == 'confirmed' %}info{% elif order.status == 'shipped' %}primary{% else %}success{% endif %}">
+                                            {{ order.status.title() }}
+                                        </span>
+                                    </td>
+                                    <td>{{ order.created_at.strftime('%d/%m %I:%M%p') }}</td>
+                                    <td>
+                                        <button class="btn btn-sm btn-outline-info" onclick="viewOrder({{ order.id }})">
+                                            <i class="fas fa-eye"></i>
+                                        </button>
+                                        <select class="form-select form-select-sm d-inline-block w-auto ms-1" 
+                                                onchange="updateOrderStatus({{ order.id }}, this.value)">
+                                            <option value="pending" {% if order.status == 'pending' %}selected{% endif %}>Pending</option>
+                                            <option value="confirmed" {% if order.status == 'confirmed' %}selected{% endif %}>Confirmed</option>
+                                            <option value="shipped" {% if order.status == 'shipped' %}selected{% endif %}>Out for Delivery</option>
+                                            <option value="delivered" {% if order.status == 'delivered' %}selected{% endif %}>Delivered</option>
+                                        </select>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="text-center py-4">
+                    <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
+                    <h5>No orders yet</h5>
+                    <p class="text-muted">Orders will appear here when customers place them.</p>
+                </div>
+            {% endif %}
         </div>
     </div>
 
@@ -182,6 +244,23 @@
 </div>
 {% endblock %}
 
+<!-- Order Details Modal -->
+<div class="modal fade" id="orderDetailsModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="fas fa-receipt me-2"></i>Order Details</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="orderDetailsContent">
+                <!-- Order details will be loaded here -->
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
 {% block scripts %}
 <script>
     function editMedicine(id) {
@@ -206,6 +285,86 @@
                 console.error('Error fetching medicine data:', error);
                 alert('Error loading medicine data');
             });
+    }
+
+    function viewOrder(id) {
+        // Fetch order data and show in modal
+        fetch(`/api/order/${id}`)
+            .then(response => response.json())
+            .then(data => {
+                const content = `
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <h6>Customer Information</h6>
+                            <p><strong>Name:</strong> ${data.customer_name}</p>
+                            <p><strong>Phone:</strong> ${data.customer_phone}</p>
+                            ${data.customer_email ? `<p><strong>Email:</strong> ${data.customer_email}</p>` : ''}
+                            <p><strong>Address:</strong><br>${data.customer_address.replace(/\n/g, '<br>')}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <h6>Order Information</h6>
+                            <p><strong>Order #:</strong> ${data.id}</p>
+                            <p><strong>Date:</strong> ${data.created_at}</p>
+                            <p><strong>Status:</strong> <span class="badge bg-info">${data.status.charAt(0).toUpperCase() + data.status.slice(1)}</span></p>
+                            <p><strong>Total:</strong> <span class="text-success">₹${Math.round(data.total_amount)}</span></p>
+                        </div>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Medicine</th>
+                                    <th>Price</th>
+                                    <th>Quantity</th>
+                                    <th>Total</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${data.items.map(item => `
+                                    <tr>
+                                        <td>${item.medicine_name}</td>
+                                        <td>₹${Math.round(item.price)}</td>
+                                        <td>${item.quantity}</td>
+                                        <td>₹${Math.round(item.total)}</td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+                
+                document.getElementById('orderDetailsContent').innerHTML = content;
+                new bootstrap.Modal(document.getElementById('orderDetailsModal')).show();
+            })
+            .catch(error => {
+                console.error('Error fetching order data:', error);
+                alert('Error loading order data');
+            });
+    }
+
+    function updateOrderStatus(orderId, status) {
+        fetch(`/api/order/${orderId}/status`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ status: status })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                // Update the badge in the table
+                const row = document.querySelector(`tr:has(td strong:contains('#${orderId}'))`);
+                // Page will refresh automatically to show updated status
+                location.reload();
+            } else {
+                alert('Error updating order status');
+            }
+        })
+        .catch(error => {
+            console.error('Error updating order status:', error);
+            alert('Error updating order status');
+        });
     }
 </script>
 {% endblock %}
