@@ -62,7 +62,7 @@
                             
                             <div class="mt-auto">
                                 <div class="d-flex justify-content-between align-items-center mb-2">
-                                    <h5 class="text-primary mb-0">${{ "%.2f"|format(medicine.price) }}</h5>
+                                    <h5 class="text-primary mb-0">₹{{ "%.0f"|format(medicine.price) }}</h5>
                                     <small class="text-muted">
                                         {% if medicine.stock > 0 %}
                                             Stock: {{ medicine.stock }}
