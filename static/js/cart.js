@@ -136,7 +136,7 @@ function clearCart() {
     showToast('Cart cleared', 'info');
 }
 
-// Clear cart on user logout/switch (call this when user logs out)
+// Clear cart on user logout/switch (optional - only call if explicitly needed)
 function clearUserCart() {
     localStorage.removeItem(getCartKey());
     updateCartCount();

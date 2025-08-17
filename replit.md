@@ -40,7 +40,7 @@ Preferred communication style: Simple, everyday language.
 - **Order Management**: Complete order tracking system with status updates (Pending → Confirmed → Out for Delivery → Delivered)
 - **Customer Information**: Admin can view detailed customer info including name, phone, address for each order
 - **Search & Filtering**: Real-time search with category-based filtering for product discovery
-- **Shopping Cart**: Local storage-based cart with quantity management and stock validation
+- **Shopping Cart**: User-specific cart storage with quantity management, stock validation, and cart persistence across login sessions
 - **Payment Options**: UPI payment with QR code generation and traditional Cash on Delivery
 - **Rapid Delivery**: 10-15 minute delivery promise prominently displayed
 - **Order Processing**: Complete checkout flow with customer information collection
