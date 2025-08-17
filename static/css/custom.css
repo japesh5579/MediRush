@@ -1,54 +1,187 @@
-/* Custom styles for the medicine store */
+/* Custom styles for white and green theme */
 
+:root {
+    --primary-green: #28a745;
+    --secondary-green: #20c997;
+    --dark-green: #155724;
+    --light-green: #d4edda;
+    --hover-green: #218838;
+}
+
+body {
+    background-color: #ffffff;
+    color: #212529;
+}
+
+/* Navigation styling */
+.navbar-brand {
+    font-weight: 600;
+    color: var(--primary-green) !important;
+}
+
+.navbar-nav .nav-link {
+    color: #495057 !important;
+}
+
+.navbar-nav .nav-link:hover {
+    color: var(--primary-green) !important;
+}
+
+/* Primary buttons with green theme */
+.btn-primary {
+    background-color: var(--primary-green);
+    border-color: var(--primary-green);
+}
+
+.btn-primary:hover {
+    background-color: var(--hover-green);
+    border-color: var(--hover-green);
+}
+
+.btn-success {
+    background-color: var(--secondary-green);
+    border-color: var(--secondary-green);
+}
+
+.btn-success:hover {
+    background-color: #1e7e34;
+    border-color: #1c7430;
+}
+
+/* Medicine card styling */
 .medicine-image {
     height: 200px;
     object-fit: cover;
-    background-color: var(--bs-secondary-bg);
+    background-color: #f8f9fa;
+    border-bottom: 1px solid #dee2e6;
 }
 
 .card {
     transition: transform 0.2s ease-in-out;
+    border: 1px solid #dee2e6;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
 }
 
 .card:hover {
     transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.15);
 }
 
-.navbar-brand {
-    font-weight: 600;
-}
-
-.toast-container {
-    z-index: 1050;
-}
-
-/* Loading states */
-.spinner-border {
-    color: var(--bs-primary);
-}
-
-/* Custom badge colors */
+/* Badge styling with green theme */
 .badge.bg-info {
-    background-color: var(--bs-info) !important;
+    background-color: var(--secondary-green) !important;
+    color: white !important;
 }
 
-.badge.bg-warning {
-    background-color: var(--bs-warning) !important;
-    color: var(--bs-dark) !important;
+.badge.bg-primary {
+    background-color: var(--primary-green) !important;
 }
 
 .badge.bg-success {
-    background-color: var(--bs-success) !important;
+    background-color: var(--dark-green) !important;
+}
+
+.badge.bg-warning {
+    background-color: #ffc107 !important;
+    color: #212529 !important;
 }
 
 .badge.bg-danger {
-    background-color: var(--bs-danger) !important;
+    background-color: #dc3545 !important;
 }
 
-/* Form improvements */
+/* Text colors */
+.text-primary {
+    color: var(--primary-green) !important;
+}
+
+.text-success {
+    color: var(--dark-green) !important;
+}
+
+/* Form styling */
 .form-control:focus {
-    border-color: var(--bs-primary);
-    box-shadow: 0 0 0 0.2rem rgba(var(--bs-primary-rgb), 0.25);
+    border-color: var(--primary-green);
+    box-shadow: 0 0 0 0.2rem rgba(40, 167, 69, 0.25);
+}
+
+.form-select:focus {
+    border-color: var(--primary-green);
+    box-shadow: 0 0 0 0.2rem rgba(40, 167, 69, 0.25);
+}
+
+/* Alert styling */
+.alert-success {
+    background-color: var(--light-green);
+    border-color: #c3e6cb;
+    color: var(--dark-green);
+}
+
+.alert-info {
+    background-color: #d1ecf1;
+    border-color: #bee5eb;
+    color: #0c5460;
+}
+
+/* Admin panel styling */
+.btn-outline-warning {
+    color: #856404;
+    border-color: #ffc107;
+}
+
+.btn-outline-warning:hover {
+    background-color: #ffc107;
+    border-color: #ffc107;
+    color: #212529;
+}
+
+/* Cart count badge */
+#cart-count {
+    background-color: var(--primary-green) !important;
+}
+
+/* Footer links */
+footer a {
+    color: #e9ecef;
+    text-decoration: none;
+}
+
+footer a:hover {
+    color: #ffffff;
+    text-decoration: underline;
+}
+
+/* Toast notifications */
+.toast-header {
+    background-color: #f8f9fa;
+    border-bottom: 1px solid #dee2e6;
+}
+
+/* Table styling */
+.table-striped > tbody > tr:nth-of-type(odd) > td {
+    background-color: rgba(40, 167, 69, 0.05);
+}
+
+/* Modal styling */
+.modal-content {
+    border: 1px solid #dee2e6;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.19);
+}
+
+.modal-header {
+    border-bottom: 1px solid #dee2e6;
+    background-color: #f8f9fa;
+}
+
+.modal-footer {
+    border-top: 1px solid #dee2e6;
+    background-color: #f8f9fa;
+}
+
+/* Search and filter improvements */
+.form-control, .form-select {
+    border: 1px solid #ced4da;
+    background-color: #ffffff;
 }
 
 /* Button improvements */
@@ -56,15 +189,20 @@
     transition: all 0.2s ease-in-out;
 }
 
-/* Table improvements */
-.table-responsive {
-    border-radius: var(--bs-border-radius);
+.btn-outline-primary {
+    color: var(--primary-green);
+    border-color: var(--primary-green);
 }
 
-/* Alert improvements */
-.alert {
-    border: none;
-    border-radius: var(--bs-border-radius);
+.btn-outline-primary:hover {
+    background-color: var(--primary-green);
+    border-color: var(--primary-green);
+    color: white;
+}
+
+.btn-outline-secondary:hover {
+    background-color: #6c757d;
+    border-color: #6c757d;
 }
 
 /* Medicine card specific styles */
@@ -76,42 +214,18 @@
     font-size: 1.1rem;
     font-weight: 600;
     margin-bottom: 0.5rem;
+    color: #212529;
 }
 
-/* Search and filter styles */
-.form-control, .form-select {
-    border: 1px solid var(--bs-border-color);
-    background-color: var(--bs-body-bg);
-    color: var(--bs-body-color);
+/* Price styling */
+.text-primary {
+    color: var(--primary-green) !important;
+    font-weight: 600;
 }
 
-/* Modal improvements */
-.modal-content {
-    background-color: var(--bs-body-bg);
-    border: 1px solid var(--bs-border-color);
-}
-
-.modal-header {
-    border-bottom: 1px solid var(--bs-border-color);
-}
-
-.modal-footer {
-    border-top: 1px solid var(--bs-border-color);
-}
-
-/* Footer styles */
-footer {
-    margin-top: auto;
-}
-
-footer a {
-    color: var(--bs-secondary);
-    text-decoration: none;
-}
-
-footer a:hover {
-    color: var(--bs-light);
-    text-decoration: underline;
+/* Loading spinner */
+.spinner-border {
+    color: var(--primary-green);
 }
 
 /* Responsive improvements */
@@ -129,18 +243,38 @@ footer a:hover {
     }
 }
 
-/* Dark theme consistency */
-[data-bs-theme=dark] .card {
-    background-color: var(--bs-dark);
-    border: 1px solid var(--bs-border-color);
+/* Order confirmation styling */
+.alert-success {
+    background-color: var(--light-green);
+    border: 1px solid #c3e6cb;
+    color: var(--dark-green);
 }
 
-[data-bs-theme=dark] .table {
-    --bs-table-bg: transparent;
-    --bs-table-striped-bg: rgba(255, 255, 255, 0.05);
+.alert-success .fas {
+    color: var(--primary-green);
 }
 
-[data-bs-theme=dark] .list-group-item {
-    background-color: var(--bs-dark);
-    border-color: var(--bs-border-color);
+/* Admin dashboard specific styling */
+.admin-header {
+    color: var(--dark-green);
+}
+
+.card-header {
+    background-color: #f8f9fa;
+    border-bottom: 1px solid #dee2e6;
+}
+
+/* Navigation active states */
+.navbar-nav .nav-item .nav-link.active,
+.navbar-nav .nav-item .nav-link:hover {
+    color: var(--primary-green) !important;
+}
+
+/* Border styling */
+.border-top {
+    border-top: 1px solid #dee2e6 !important;
+}
+
+.border-bottom {
+    border-bottom: 1px solid #dee2e6 !important;
 }
