@@ -70,7 +70,7 @@
                         </li>
                     {% endif %}
                     
-                    {% if session.admin_id %}
+                    {% if session.admin_username == 'admin' %}
                         <li class="nav-item">
                             <a class="nav-link btn btn-outline-warning ms-2" href="{{ url_for('admin_dashboard') }}">
                                 <i class="fas fa-cog me-1"></i>Admin Panel
@@ -114,7 +114,7 @@
                     <ul class="list-unstyled">
                         <li><a href="{{ url_for('index') }}" class="text-decoration-none">Home</a></li>
                         <li><a href="{{ url_for('cart') }}" class="text-decoration-none">Cart</a></li>
-                        {% if not session.admin_id %}
+                        {% if session.admin_username != 'admin' %}
                             <li><a href="{{ url_for('admin_login') }}" class="text-decoration-none">Admin Login</a></li>
                         {% endif %}
                     </ul>

@@ -33,15 +33,19 @@ def admin_login():
         username = request.form['username']
         password = request.form['password']
         
-        user = User.query.filter_by(username=username, is_admin=True).first()
-        
-        if user and user.check_password(password):
-            session['admin_id'] = user.id
-            session['admin_username'] = user.username
-            flash('Successfully logged in as admin', 'success')
-            return redirect(url_for('admin_dashboard'))
+        # Only allow admin user with username 'admin' to access admin panel
+        if username == 'admin':
+            user = User.query.filter_by(username=username, is_admin=True).first()
+            
+            if user and user.check_password(password):
+                session['admin_id'] = user.id
+                session['admin_username'] = user.username
+                flash('Successfully logged in as admin', 'success')
+                return redirect(url_for('admin_dashboard'))
+            else:
+                flash('Invalid admin credentials', 'danger')
         else:
-            flash('Invalid credentials or not an admin user', 'danger')
+            flash('Only admin user can access this panel', 'danger')
     
     return render_template('admin_login.html')
 
@@ -56,7 +60,8 @@ def admin_logout():
 @app.route('/admin')
 def admin_dashboard():
     """Admin dashboard - manage medicines"""
-    if 'admin_id' not in session:
+    if 'admin_id' not in session or session.get('admin_username') != 'admin':
+        flash('Access denied. Admin privileges required.', 'danger')
         return redirect(url_for('admin_login'))
     
     medicines = Medicine.query.all()
@@ -65,7 +70,8 @@ def admin_dashboard():
 @app.route('/admin/medicine/add', methods=['POST'])
 def add_medicine():
     """Add new medicine"""
-    if 'admin_id' not in session:
+    if 'admin_id' not in session or session.get('admin_username') != 'admin':
+        flash('Access denied. Admin privileges required.', 'danger')
         return redirect(url_for('admin_login'))
     
     name = request.form['name']
@@ -92,7 +98,8 @@ def add_medicine():
 @app.route('/admin/medicine/update/<int:id>', methods=['POST'])
 def update_medicine(id):
     """Update existing medicine"""
-    if 'admin_id' not in session:
+    if 'admin_id' not in session or session.get('admin_username') != 'admin':
+        flash('Access denied. Admin privileges required.', 'danger')
         return redirect(url_for('admin_login'))
     
     medicine = Medicine.query.get_or_404(id)
@@ -112,7 +119,8 @@ def update_medicine(id):
 @app.route('/admin/medicine/delete/<int:id>')
 def delete_medicine(id):
     """Delete medicine"""
-    if 'admin_id' not in session:
+    if 'admin_id' not in session or session.get('admin_username') != 'admin':
+        flash('Access denied. Admin privileges required.', 'danger')
         return redirect(url_for('admin_login'))
     
     medicine = Medicine.query.get_or_404(id)
