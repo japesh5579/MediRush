@@ -97,7 +97,7 @@
                                     <a href="${window.location.origin}/cart" class="btn btn-outline-secondary">
                                         <i class="fas fa-arrow-left me-2"></i>Back to Cart
                                     </a>
-                                    <button type="submit" class="btn btn-success">
+                                    <button type="submit" class="btn btn-success" id="place-order-btn">
                                         <i class="fas fa-check me-2"></i>Place Order
                                     </button>
                                 </div>
@@ -157,8 +157,7 @@
                                             <div class="text-center">
                                                 <p class="small text-muted">Scan QR code to pay:</p>
                                                 <div class="qr-code-container mb-2">
-                                                    <img src="https://api.qrserver.com/v1/create-qr-code/?size=120x120&data=upi://pay?pa=9815950758@ptsbi&pn=MediRush&am=${Math.round(total)}&cu=INR" 
-                                                         alt="UPI QR Code" class="img-fluid">
+                                                    <img src="" id="qr-code-img" alt="UPI QR Code" class="img-fluid">
                                                 </div>
                                                 <p class="small">
                                                     <strong>UPI ID:</strong> 9815950758@ptsbi<br>
@@ -180,8 +179,9 @@
         // Set cart items in hidden input
         document.getElementById('cart_items_input').value = JSON.stringify(cart);
         
-        // Update UPI amount
+        // Update UPI amount and QR code
         document.getElementById('upi-amount').textContent = Math.round(total);
+        document.getElementById('qr-code-img').src = `https://api.qrserver.com/v1/create-qr-code/?size=120x120&data=upi://pay?pa=9815950758@ptsbi&pn=MediRush&am=${Math.round(total)}&cu=INR`;
         
         // Handle payment method change
         document.querySelectorAll('input[name="payment_method"]').forEach(radio => {
@@ -191,7 +191,7 @@
                     upiSection.style.display = 'block';
                     // Update QR code with actual total
                     const qrImg = upiSection.querySelector('img');
-                    qrImg.src = \`https://api.qrserver.com/v1/create-qr-code/?size=120x120&data=upi://pay?pa=9815950758@ptsbi&pn=MediRush&am=\${Math.round(total)}&cu=INR\`;
+                    qrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=120x120&data=upi://pay?pa=9815950758@ptsbi&pn=MediRush&am=${Math.round(total)}&cu=INR`;
                 } else {
                     upiSection.style.display = 'none';
                 }
@@ -200,15 +200,26 @@
         
         // Handle form submission
         document.getElementById('checkout-form').addEventListener('submit', function(e) {
-            const submitButton = e.target.querySelector('button[type="submit"]');
+            const submitButton = document.getElementById('place-order-btn');
+            const originalText = submitButton.innerHTML;
+            
             submitButton.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Processing...';
             submitButton.disabled = true;
             
-            // Clear cart after successful submission
-            setTimeout(() => {
-                localStorage.removeItem('medicine_cart');
-                updateCartCount();
-            }, 100);
+            // Show visual feedback
+            document.body.style.cursor = 'wait';
+            
+            // Auto re-enable after 15 seconds if no response
+            const timeout = setTimeout(() => {
+                submitButton.innerHTML = originalText;
+                submitButton.disabled = false;
+                document.body.style.cursor = 'default';
+            }, 15000);
+            
+            // Clear timeout if form actually submits successfully
+            this.addEventListener('beforeunload', () => {
+                clearTimeout(timeout);
+            });
         });
     }
 </script>
