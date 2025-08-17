@@ -221,29 +221,81 @@ def order_confirmation():
 
 @app.route('/register', methods=['GET', 'POST'])
 def register():
-    """User registration"""
+    """User registration with phone verification"""
     if request.method == 'POST':
         username = request.form['username']
         email = request.form['email']
+        phone_number = request.form['phone_number']
         password = request.form['password']
+        otp_code = request.form.get('otp_code')
         
         # Check if user already exists
-        existing_user = User.query.filter((User.username == username) | (User.email == email)).first()
+        existing_user = User.query.filter(
+            (User.username == username) | 
+            (User.email == email) | 
+            (User.phone_number == phone_number)
+        ).first()
+        
         if existing_user:
-            flash('Username or email already exists', 'danger')
+            flash('Username, email, or phone number already exists', 'danger')
             return render_template('register.html')
         
-        # Create new user
-        user = User()
-        user.username = username
-        user.email = email
-        user.password_hash = generate_password_hash(password)
-        
-        db.session.add(user)
-        db.session.commit()
-        
-        flash('Registration successful! Please log in.', 'success')
-        return redirect(url_for('login'))
+        # If OTP code is provided, verify it
+        if otp_code:
+            temp_user_data = session.get('temp_user_data')
+            if not temp_user_data:
+                flash('Registration session expired. Please try again.', 'danger')
+                return redirect(url_for('register'))
+            
+            # Verify OTP
+            if temp_user_data.get('otp_code') == otp_code:
+                from datetime import datetime
+                if datetime.utcnow() < datetime.fromisoformat(temp_user_data.get('otp_expiry')):
+                    # OTP is valid, create user
+                    user = User()
+                    user.username = temp_user_data['username']
+                    user.email = temp_user_data['email']
+                    user.phone_number = temp_user_data['phone_number']
+                    user.password_hash = generate_password_hash(temp_user_data['password'])
+                    user.phone_verified = True
+                    
+                    db.session.add(user)
+                    db.session.commit()
+                    
+                    # Clear temp data
+                    session.pop('temp_user_data', None)
+                    
+                    flash('Registration successful! Please log in.', 'success')
+                    return redirect(url_for('login'))
+                else:
+                    flash('OTP has expired. Please try again.', 'danger')
+            else:
+                flash('Invalid OTP code. Please try again.', 'danger')
+        else:
+            # First step: Send OTP
+            from send_sms import generate_otp, send_otp_sms
+            from datetime import datetime, timedelta
+            
+            otp = generate_otp()
+            otp_expiry = datetime.utcnow() + timedelta(minutes=10)
+            
+            # Store user data temporarily in session
+            session['temp_user_data'] = {
+                'username': username,
+                'email': email,
+                'phone_number': phone_number,
+                'password': password,
+                'otp_code': otp,
+                'otp_expiry': otp_expiry.isoformat()
+            }
+            
+            # Send OTP
+            if send_otp_sms(phone_number, otp):
+                flash('OTP sent to your phone number. Please verify.', 'info')
+                return render_template('register.html', show_otp=True, 
+                                     phone_number=phone_number, username=username, email=email)
+            else:
+                flash('Failed to send OTP. Please try again.', 'danger')
     
     return render_template('register.html')
 

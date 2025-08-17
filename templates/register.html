@@ -11,17 +11,28 @@
                     <h4><i class="fas fa-user-plus me-2"></i>Register</h4>
                 </div>
                 <div class="card-body">
-                    <form method="POST">
+                    <form method="POST" id="registration-form">
                         <div class="mb-3">
                             <label for="username" class="form-label">Username *</label>
-                            <input type="text" class="form-control" id="username" name="username" required>
+                            <input type="text" class="form-control" id="username" name="username" 
+                                   value="{{ username or '' }}" {% if show_otp %}readonly{% endif %} required>
                         </div>
                         
                         <div class="mb-3">
                             <label for="email" class="form-label">Email *</label>
-                            <input type="email" class="form-control" id="email" name="email" required>
+                            <input type="email" class="form-control" id="email" name="email" 
+                                   value="{{ email or '' }}" {% if show_otp %}readonly{% endif %} required>
                         </div>
                         
+                        <div class="mb-3">
+                            <label for="phone_number" class="form-label">Phone Number *</label>
+                            <input type="tel" class="form-control" id="phone_number" name="phone_number" 
+                                   placeholder="+91 9999999999" pattern="^\+91\d{10}$" 
+                                   value="{{ phone_number or '' }}" {% if show_otp %}readonly{% endif %} required>
+                            <div class="form-text">Enter phone number with +91 country code</div>
+                        </div>
+                        
+                        {% if not show_otp %}
                         <div class="mb-3">
                             <label for="password" class="form-label">Password *</label>
                             <input type="password" class="form-control" id="password" name="password" required minlength="6">
@@ -32,9 +43,28 @@
                             <label for="confirm_password" class="form-label">Confirm Password *</label>
                             <input type="password" class="form-control" id="confirm_password" name="confirm_password" required>
                         </div>
+                        {% else %}
+                        <input type="hidden" name="password" value="temp">
+                        <input type="hidden" name="confirm_password" value="temp">
+                        {% endif %}
                         
-                        <button type="submit" class="btn btn-success w-100">
-                            <i class="fas fa-user-plus me-2"></i>Create Account
+                        <!-- OTP Verification Section -->
+                        {% if show_otp %}
+                        <div id="otp-section">
+                            <div class="alert alert-info">
+                                <i class="fas fa-info-circle me-2"></i>
+                                We've sent a verification code to your phone number.
+                            </div>
+                            <div class="mb-3">
+                                <label for="otp_code" class="form-label">Enter 6-digit OTP</label>
+                                <input type="text" class="form-control" id="otp_code" name="otp_code" 
+                                       pattern="\d{6}" maxlength="6" placeholder="123456" required>
+                            </div>
+                        </div>
+                        {% endif %}
+                        
+                        <button type="submit" class="btn btn-success w-100" id="submit-btn">
+                            <i class="fas fa-user-plus me-2"></i>{% if show_otp %}Verify & Register{% else %}Create Account{% endif %}
                         </button>
                     </form>
                 </div>
@@ -58,6 +88,22 @@
             this.setCustomValidity('Passwords do not match');
         } else {
             this.setCustomValidity('');
+        }
+    });
+
+    // Handle form submission
+    document.getElementById('registration-form').addEventListener('submit', function(e) {
+        const submitBtn = document.getElementById('submit-btn');
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Processing...';
+    });
+
+    // Auto-format phone number
+    document.getElementById('phone_number').addEventListener('input', function() {
+        let value = this.value.replace(/\D/g, ''); // Remove non-digits
+        if (value.length > 10) value = value.slice(0, 10);
+        if (value.length > 0) {
+            this.value = '+91' + value;
         }
     });
 </script>

@@ -35,18 +35,29 @@ with app.app_context():
     
     db.create_all()
     
-    # Create default admin user if not exists
-    admin = models.User.query.filter_by(username='admin', is_admin=True).first()
-    if not admin:
-        from werkzeug.security import generate_password_hash
-        admin_user = models.User()
-        admin_user.username = 'admin'
-        admin_user.email = 'admin@medicinestore.com'
-        admin_user.password_hash = generate_password_hash('admin123')
-        admin_user.is_admin = True
-        db.session.add(admin_user)
-        db.session.commit()
-        logging.info("Default admin user created (username: admin, password: admin123)")
+    # Create admin users if they don't exist
+    admin_accounts = [
+        {'username': 'admin', 'email': 'admin@medirush.com', 'phone': '+919914850758', 'password': 'admin123'},
+        {'username': 'manager', 'email': 'manager@medirush.com', 'phone': '+919914850759', 'password': 'manager123'},
+        {'username': 'supervisor', 'email': 'supervisor@medirush.com', 'phone': '+919914850760', 'password': 'super123'},
+        {'username': 'owner', 'email': 'owner@medirush.com', 'phone': '+919914850761', 'password': 'owner123'},
+    ]
+    
+    for admin_data in admin_accounts:
+        admin = models.User.query.filter_by(username=admin_data['username'], is_admin=True).first()
+        if not admin:
+            from werkzeug.security import generate_password_hash
+            admin_user = models.User()
+            admin_user.username = admin_data['username']
+            admin_user.email = admin_data['email']
+            admin_user.phone_number = admin_data['phone']
+            admin_user.password_hash = generate_password_hash(admin_data['password'])
+            admin_user.is_admin = True
+            admin_user.phone_verified = True  # Admin accounts pre-verified
+            db.session.add(admin_user)
+            logging.info(f"Admin user created (username: {admin_data['username']}, password: {admin_data['password']})")
+    
+    db.session.commit()
 
 # Import routes after app initialization
 import routes  # noqa: F401
