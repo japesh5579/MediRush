@@ -26,28 +26,11 @@ def index():
     
     return render_template('index.html', medicines=medicines, categories=categories, search=search, selected_category=category)
 
-@app.route('/admin/login', methods=['GET', 'POST'])
+@app.route('/admin/login')
 def admin_login():
-    """Admin login page"""
-    if request.method == 'POST':
-        username = request.form['username']
-        password = request.form['password']
-        
-        # Only allow admin user with username 'admin' to access admin panel
-        if username == 'admin':
-            user = User.query.filter_by(username=username, is_admin=True).first()
-            
-            if user and user.check_password(password):
-                session['admin_id'] = user.id
-                session['admin_username'] = user.username
-                flash('Successfully logged in as admin', 'success')
-                return redirect(url_for('admin_dashboard'))
-            else:
-                flash('Invalid admin credentials', 'danger')
-        else:
-            flash('Only admin user can access this panel', 'danger')
-    
-    return render_template('admin_login.html')
+    """Redirect to regular login for admin access"""
+    flash('Please use the regular login page with admin credentials', 'info')
+    return redirect(url_for('login'))
 
 @app.route('/admin/logout')
 def admin_logout():
@@ -260,7 +243,7 @@ def register():
 
 @app.route('/login', methods=['GET', 'POST'])
 def login():
-    """User login"""
+    """User login - handles both customer and admin login"""
     if request.method == 'POST':
         username = request.form['username']
         password = request.form['password']
@@ -270,8 +253,16 @@ def login():
         if user and user.check_password(password):
             session['user_id'] = user.id
             session['username'] = user.username
-            flash('Successfully logged in', 'success')
-            return redirect(url_for('index'))
+            
+            # Check if this is admin user
+            if username == 'admin' and user.is_admin:
+                session['admin_id'] = user.id
+                session['admin_username'] = user.username
+                flash('Successfully logged in as admin', 'success')
+                return redirect(url_for('admin_dashboard'))
+            else:
+                flash('Successfully logged in', 'success')
+                return redirect(url_for('index'))
         else:
             flash('Invalid credentials', 'danger')
     
@@ -279,9 +270,11 @@ def login():
 
 @app.route('/logout')
 def logout():
-    """User logout"""
+    """User logout - handles both customer and admin logout"""
     session.pop('user_id', None)
     session.pop('username', None)
+    session.pop('admin_id', None)
+    session.pop('admin_username', None)
     flash('Successfully logged out', 'success')
     return redirect(url_for('index'))
 
