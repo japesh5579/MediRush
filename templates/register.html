@@ -14,25 +14,21 @@
                     <form method="POST" id="registration-form">
                         <div class="mb-3">
                             <label for="username" class="form-label">Username *</label>
-                            <input type="text" class="form-control" id="username" name="username" 
-                                   value="{{ username or '' }}" {% if show_otp %}readonly{% endif %} required>
+                            <input type="text" class="form-control" id="username" name="username" required>
                         </div>
                         
                         <div class="mb-3">
                             <label for="email" class="form-label">Email *</label>
-                            <input type="email" class="form-control" id="email" name="email" 
-                                   value="{{ email or '' }}" {% if show_otp %}readonly{% endif %} required>
+                            <input type="email" class="form-control" id="email" name="email" required>
                         </div>
                         
                         <div class="mb-3">
                             <label for="phone_number" class="form-label">Phone Number *</label>
                             <input type="tel" class="form-control" id="phone_number" name="phone_number" 
-                                   placeholder="+91 9999999999" 
-                                   value="{{ phone_number or '+91' }}" {% if show_otp %}readonly{% endif %} required>
-                            <div class="form-text">Enter 10-digit mobile number (country code +91 will be added automatically)</div>
+                                   placeholder="+91 9999999999" required>
+                            <div class="form-text">Enter 10-digit mobile number with country code</div>
                         </div>
                         
-                        {% if not show_otp %}
                         <div class="mb-3">
                             <label for="password" class="form-label">Password *</label>
                             <input type="password" class="form-control" id="password" name="password" required minlength="6">
@@ -43,28 +39,9 @@
                             <label for="confirm_password" class="form-label">Confirm Password *</label>
                             <input type="password" class="form-control" id="confirm_password" name="confirm_password" required>
                         </div>
-                        {% else %}
-                        <input type="hidden" name="password" value="temp">
-                        <input type="hidden" name="confirm_password" value="temp">
-                        {% endif %}
-                        
-                        <!-- OTP Verification Section -->
-                        {% if show_otp %}
-                        <div id="otp-section">
-                            <div class="alert alert-info">
-                                <i class="fas fa-info-circle me-2"></i>
-                                We've sent a verification code to your phone number.
-                            </div>
-                            <div class="mb-3">
-                                <label for="otp_code" class="form-label">Enter 6-digit OTP</label>
-                                <input type="text" class="form-control" id="otp_code" name="otp_code" 
-                                       pattern="\d{6}" maxlength="6" placeholder="123456" required>
-                            </div>
-                        </div>
-                        {% endif %}
                         
                         <button type="submit" class="btn btn-success w-100" id="submit-btn">
-                            <i class="fas fa-user-plus me-2"></i>{% if show_otp %}Verify & Register{% else %}Create Account{% endif %}
+                            <i class="fas fa-user-plus me-2"></i>Create Account
                         </button>
                     </form>
                 </div>
