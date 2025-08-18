@@ -25,6 +25,7 @@ app.config["SQLALCHEMY_ENGINE_OPTIONS"] = {
     "pool_recycle": 300,
     "pool_pre_ping": True,
 }
+app.config["PERMANENT_SESSION_LIFETIME"] = 86400 * 30  # 30 days
 
 # File upload configuration
 app.config['UPLOAD_FOLDER'] = 'static/uploads/prescriptions'

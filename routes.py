@@ -287,6 +287,7 @@ def login():
         user = User.query.filter_by(username=username).first()
         
         if user and user.check_password(password):
+            session.permanent = True  # Make session permanent
             session['user_id'] = user.id
             session['username'] = user.username
             

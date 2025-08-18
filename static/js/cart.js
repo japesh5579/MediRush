@@ -9,23 +9,34 @@ document.addEventListener('DOMContentLoaded', function() {
 function getCartKey() {
     // Get username from page meta tag if available
     const usernameMeta = document.querySelector('meta[name="username"]');
-    const username = usernameMeta ? usernameMeta.getAttribute('content') : 'guest';
+    const username = usernameMeta ? usernameMeta.getAttribute('content') : null;
+    if (!username) return null; // No cart for non-logged users
     return `medicine_cart_${username}`;
 }
 
 // Get cart from localStorage
 function getCart() {
-    const cart = localStorage.getItem(getCartKey());
+    const cartKey = getCartKey();
+    if (!cartKey) return []; // Return empty cart for non-logged users
+    const cart = localStorage.getItem(cartKey);
     return cart ? JSON.parse(cart) : [];
 }
 
 // Save cart to localStorage
 function saveCart(cart) {
-    localStorage.setItem(getCartKey(), JSON.stringify(cart));
+    const cartKey = getCartKey();
+    if (!cartKey) return; // Can't save cart for non-logged users
+    localStorage.setItem(cartKey, JSON.stringify(cart));
 }
 
 // Add item to cart
 function addToCart(medicineId, name, price, stock) {
+    // Check if user is logged in
+    if (!getCartKey()) {
+        showToast('Please login to add items to cart', 'warning');
+        return;
+    }
+    
     let cart = getCart();
     
     // Check if item already exists in cart
@@ -66,16 +77,25 @@ function removeFromCart(medicineId) {
 function updateCartCount() {
     const cart = getCart();
     const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+    
+    // Update main cart count
     const cartCountElement = document.getElementById('cart-count');
     if (cartCountElement) {
         cartCountElement.textContent = totalItems;
         
-        // Show/hide badge based on count
-        if (totalItems > 0) {
+        // Show/hide badge based on count and if user is logged in
+        if (totalItems > 0 && getCartKey()) {
             cartCountElement.style.display = 'inline';
         } else {
             cartCountElement.style.display = 'none';
         }
+    }
+    
+    // Update bottom nav cart count
+    const bottomCartCount = document.getElementById('bottom-cart-count');
+    if (bottomCartCount) {
+        bottomCartCount.textContent = totalItems;
+        bottomCartCount.style.display = (totalItems > 0 && getCartKey()) ? 'flex' : 'none';
     }
 }
 
