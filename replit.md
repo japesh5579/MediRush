@@ -16,7 +16,7 @@ Preferred communication style: Simple, everyday language.
 - **Flask-SQLAlchemy**: ORM layer for database operations, providing an abstraction over raw SQL queries
 
 ## Database Design
-- **SQLAlchemy with SQLite**: Default database setup using SQLite for development, with PostgreSQL support through environment configuration
+- **SQLAlchemy with PostgreSQL**: Migrated to PostgreSQL for production-ready database with enhanced security and performance
 - **Four main entities**:
   - **User**: Handles customer accounts and admin users with role-based access
   - **Medicine**: Product catalog with inventory tracking, pricing, and categorization
@@ -52,6 +52,15 @@ Preferred communication style: Simple, everyday language.
 - **Input validation**: Form validation on both client and server sides
 - **SQL injection prevention**: SQLAlchemy ORM provides built-in protection
 
+# Recent Changes
+
+## Migration to Replit (August 18, 2025)
+- Migrated from Replit Agent to native Replit environment
+- Configured PostgreSQL database with proper environment variables
+- Set up secure session management with SESSION_SECRET
+- Updated Flask configuration for optimal Replit compatibility
+- Verified all features working: user authentication, shopping cart, admin panel, order management
+
 # External Dependencies
 
 ## Frontend Libraries
@@ -66,8 +75,7 @@ Preferred communication style: Simple, everyday language.
 - **SQLAlchemy**: Database toolkit and ORM
 
 ## Database
-- **SQLite**: Default development database (file-based)
-- **PostgreSQL**: Production database support via DATABASE_URL environment variable
+- **PostgreSQL**: Primary production database configured via DATABASE_URL environment variable with connection pooling and health checks
 
 ## Deployment & Infrastructure
 - **Replit hosting**: Designed to run on Replit's cloud environment
