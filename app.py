@@ -26,6 +26,11 @@ app.config["SQLALCHEMY_ENGINE_OPTIONS"] = {
     "pool_pre_ping": True,
 }
 
+# File upload configuration
+app.config['UPLOAD_FOLDER'] = 'static/uploads/prescriptions'
+app.config['MAX_CONTENT_LENGTH'] = 16 * 1024 * 1024  # 16MB max file size
+ALLOWED_EXTENSIONS = {'png', 'jpg', 'jpeg', 'gif', 'webp'}
+
 # initialize the app with the extension
 db.init_app(app)
 

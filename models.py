@@ -46,6 +46,7 @@ class Order(db.Model):
     customer_address = db.Column(db.Text, nullable=False)
     total_amount = db.Column(db.Float, nullable=False)
     status = db.Column(db.String(20), default='pending')  # pending, confirmed, shipped, delivered
+    prescription_filename = db.Column(db.String(255), nullable=True)  # Store prescription image filename
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     
     # Relationship with order items

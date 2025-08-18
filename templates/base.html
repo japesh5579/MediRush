@@ -41,6 +41,11 @@
                             <span id="cart-count" class="badge bg-primary ms-1">0</span>
                         </a>
                     </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" data-bs-toggle="modal" data-bs-target="#prescriptionModal">
+                            <i class="fas fa-file-medical me-1"></i>Upload Prescription
+                        </a>
+                    </li>
                     {% endif %}
                 </ul>
                 
@@ -53,6 +58,9 @@
                             <ul class="dropdown-menu">
                                 <li><a class="dropdown-item" href="{{ url_for('order_history') }}">
                                     <i class="fas fa-history me-1"></i>Order History
+                                </a></li>
+                                <li><a class="dropdown-item" href="{{ url_for('prescription_orders') }}">
+                                    <i class="fas fa-file-medical me-1"></i>Prescription Orders
                                 </a></li>
                                 <li><hr class="dropdown-divider"></li>
                                 <li><a class="dropdown-item" href="{{ url_for('logout') }}">
@@ -103,6 +111,80 @@
     <main>
         {% block content %}{% endblock %}
     </main>
+
+    <!-- Prescription Upload Modal -->
+    <div class="modal fade" id="prescriptionModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        <i class="fas fa-file-medical me-2"></i>Upload Prescription
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <form action="{{ url_for('upload_prescription') }}" method="POST" enctype="multipart/form-data">
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label for="prescription_file" class="form-label">
+                                <i class="fas fa-camera me-1"></i>Select Prescription Image
+                            </label>
+                            <input type="file" 
+                                   class="form-control" 
+                                   id="prescription_file" 
+                                   name="prescription_file" 
+                                   accept="image/*"
+                                   capture="camera"
+                                   required>
+                            <div class="form-text">
+                                You can take a photo or upload an existing image. Supported formats: JPG, PNG, WEBP
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="customer_name" class="form-label">Patient Name</label>
+                            <input type="text" 
+                                   class="form-control" 
+                                   id="customer_name" 
+                                   name="customer_name" 
+                                   value="{{ session.username or '' }}"
+                                   required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="customer_phone" class="form-label">Phone Number</label>
+                            <input type="tel" 
+                                   class="form-control" 
+                                   id="customer_phone" 
+                                   name="customer_phone" 
+                                   placeholder="+91 XXXXXXXXXX"
+                                   required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="customer_address" class="form-label">Delivery Address</label>
+                            <textarea class="form-control" 
+                                      id="customer_address" 
+                                      name="customer_address" 
+                                      rows="3" 
+                                      placeholder="Enter your complete delivery address"
+                                      required></textarea>
+                        </div>
+                        
+                        <div class="alert alert-info">
+                            <i class="fas fa-info-circle me-2"></i>
+                            <strong>Note:</strong> Our pharmacist will review your prescription and contact you with available medicines and pricing within 15 minutes.
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-upload me-2"></i>Upload Prescription
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
 
     <!-- Footer -->
     <footer class="bg-success text-white py-4 mt-5">

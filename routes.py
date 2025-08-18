@@ -1,8 +1,11 @@
-from flask import render_template, request, redirect, url_for, session, flash, jsonify
+from flask import render_template, request, redirect, url_for, session, flash, jsonify, send_from_directory
 from app import app, db
 from models import User, Medicine, Order, OrderItem
 from werkzeug.security import check_password_hash, generate_password_hash
+from werkzeug.utils import secure_filename
 import json
+import os
+import uuid
 
 @app.route('/')
 def splash():
@@ -407,3 +410,89 @@ def update_order_status(id):
         return jsonify({'success': True, 'status': new_status})
     
     return jsonify({'error': 'Invalid status'}), 400
+
+def allowed_file(filename):
+    """Check if file extension is allowed"""
+    ALLOWED_EXTENSIONS = {'png', 'jpg', 'jpeg', 'gif', 'webp'}
+    return '.' in filename and filename.rsplit('.', 1)[1].lower() in ALLOWED_EXTENSIONS
+
+@app.route('/upload-prescription', methods=['POST'])
+def upload_prescription():
+    """Handle prescription upload"""
+    if 'username' not in session:
+        flash('Please login to upload prescription', 'warning')
+        return redirect(url_for('login'))
+    
+    if 'prescription_file' not in request.files:
+        flash('No file selected', 'error')
+        return redirect(url_for('index'))
+    
+    file = request.files['prescription_file']
+    customer_name = request.form.get('customer_name', '').strip()
+    customer_phone = request.form.get('customer_phone', '').strip()
+    customer_address = request.form.get('customer_address', '').strip()
+    
+    if not all([customer_name, customer_phone, customer_address]):
+        flash('Please fill in all required fields', 'error')
+        return redirect(url_for('index'))
+    
+    if file.filename == '':
+        flash('No file selected', 'error')
+        return redirect(url_for('index'))
+    
+    if file and allowed_file(file.filename):
+        # Generate unique filename
+        filename = secure_filename(file.filename or 'prescription.jpg')
+        unique_filename = f"{uuid.uuid4().hex}_{filename}"
+        
+        # Ensure upload directory exists
+        upload_folder = app.config['UPLOAD_FOLDER']
+        os.makedirs(upload_folder, exist_ok=True)
+        
+        # Save file
+        file_path = os.path.join(upload_folder, unique_filename)
+        file.save(file_path)
+        
+        # Create prescription order entry
+        order = Order()
+        order.user_id = session.get('user_id')
+        order.customer_name = customer_name
+        order.customer_phone = customer_phone
+        order.customer_address = customer_address
+        order.total_amount = 0.0  # To be updated after pharmacist review
+        order.status = 'prescription_review'  # New status for prescription orders
+        order.prescription_filename = unique_filename
+        
+        db.session.add(order)
+        db.session.commit()
+        
+        flash('Prescription uploaded successfully! Our pharmacist will review it and contact you within 15 minutes.', 'success')
+        return redirect(url_for('prescription_orders'))
+    else:
+        flash('Invalid file type. Please upload JPG, PNG, or WEBP files only.', 'error')
+        return redirect(url_for('index'))
+
+@app.route('/prescription-orders')
+def prescription_orders():
+    """Show user's prescription orders"""
+    if 'username' not in session:
+        flash('Please login to view prescription orders', 'warning')
+        return redirect(url_for('login'))
+    
+    user_id = session.get('user_id')
+    prescription_orders = Order.query.filter_by(
+        user_id=user_id
+    ).filter(
+        Order.prescription_filename.isnot(None)
+    ).order_by(Order.created_at.desc()).all()
+    
+    return render_template('prescription_orders.html', orders=prescription_orders)
+
+@app.route('/prescription/<filename>')
+def prescription_file(filename):
+    """Serve prescription files - admin only"""
+    if 'admin_id' not in session:
+        flash('Access denied', 'danger')
+        return redirect(url_for('login'))
+    
+    return send_from_directory(app.config['UPLOAD_FOLDER'], filename)

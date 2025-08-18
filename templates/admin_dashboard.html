@@ -94,8 +94,12 @@
                                     <td>{{ order.order_items|length }} items</td>
                                     <td>₹{{ "%.0f"|format(order.total_amount) }}</td>
                                     <td>
-                                        <span class="badge bg-{% if order.status == 'pending' %}warning{% elif order.status == 'confirmed' %}info{% elif order.status == 'shipped' %}primary{% else %}success{% endif %}">
-                                            {{ order.status.title() }}
+                                        <span class="badge bg-{% if order.status == 'pending' %}warning{% elif order.status == 'prescription_review' %}info{% elif order.status == 'confirmed' %}info{% elif order.status == 'shipped' %}primary{% else %}success{% endif %}">
+                                            {% if order.status == 'prescription_review' %}
+                                                Prescription Review
+                                            {% else %}
+                                                {{ order.status.title() }}
+                                            {% endif %}
                                         </span>
                                     </td>
                                     <td>{{ order.created_at.strftime('%d/%m %I:%M%p') }}</td>
@@ -103,9 +107,16 @@
                                         <button class="btn btn-sm btn-outline-info" onclick="viewOrder({{ order.id }})">
                                             <i class="fas fa-eye"></i>
                                         </button>
+                                        {% if order.prescription_filename %}
+                                            <a href="{{ url_for('prescription_file', filename=order.prescription_filename) }}" 
+                                               target="_blank" class="btn btn-sm btn-outline-success ms-1" title="View Prescription">
+                                                <i class="fas fa-file-medical"></i>
+                                            </a>
+                                        {% endif %}
                                         <select class="form-select form-select-sm d-inline-block w-auto ms-1" 
                                                 onchange="updateOrderStatus({{ order.id }}, this.value)">
                                             <option value="pending" {% if order.status == 'pending' %}selected{% endif %}>Pending</option>
+                                            <option value="prescription_review" {% if order.status == 'prescription_review' %}selected{% endif %}>Prescription Review</option>
                                             <option value="confirmed" {% if order.status == 'confirmed' %}selected{% endif %}>Confirmed</option>
                                             <option value="shipped" {% if order.status == 'shipped' %}selected{% endif %}>Out for Delivery</option>
                                             <option value="delivered" {% if order.status == 'delivered' %}selected{% endif %}>Delivered</option>
